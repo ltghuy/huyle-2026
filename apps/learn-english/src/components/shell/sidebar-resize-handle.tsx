@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 // written straight to `--sidebar-width` on the sidebar wrapper, so a drag
 // re-renders nothing. It is a device preference in localStorage.
 const MIN_WIDTH = 256; // the CLI default, 16rem
-const MAX_WIDTH = 300;
+const MAX_WIDTH = 500;
 const KEY_STEP = 8;
 const WIDTH_KEY = "learn-english:sidebar-width";
 

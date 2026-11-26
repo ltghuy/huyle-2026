@@ -7,7 +7,7 @@ completed: 2026-11-09
 
 ## What Changed
 
-The expanded desktop sidebar has a drag handle on its right edge. Dragging sets `--sidebar-width` on the sidebar wrapper, clamped to 256 to 300px, by writing the CSS variable directly, so nothing re-renders during a drag. The width transitions are off while dragging. The handle is a focusable `separator` (arrow keys, Home/End). A double click resets the default width. The width is kept in localStorage (`learn-english:sidebar-width`) and restored on load. Checked in Chrome: a drag past the limit stops at 300px, the width survives a reload, and a double click clears it.
+The expanded desktop sidebar has a drag handle on its right edge. Dragging sets `--sidebar-width` on the sidebar wrapper, clamped to 256 to 500px (raised from 300px), by writing the CSS variable directly, so nothing re-renders during a drag. The width transitions are off while dragging. The handle is a focusable `separator` (arrow keys, Home/End). A double click resets the default width. The width is kept in localStorage (`learn-english:sidebar-width`) and restored on load. Checked in Chrome: a drag past the limit stops at the limit, the width survives a reload, and a double click clears it.
 
 ## Files Modified
 
