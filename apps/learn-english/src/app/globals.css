@@ -150,19 +150,20 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
+  /* The owner's IDE navy (#091522 page, #101e2e panels), not near-black (quick 076). */
+  --background: oklch(0.192 0.032 251.5);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.232 0.034 252);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.232 0.034 252);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.673 0.182 276.935);
   --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.269 0 0);
+  --secondary: oklch(0.29 0.03 258);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --muted: oklch(0.29 0.03 258);
+  --muted-foreground: oklch(0.72 0.02 255);
+  --accent: oklch(0.29 0.03 258);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --success: oklch(0.792 0.209 151.711);
@@ -179,11 +180,11 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.232 0.034 252);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.673 0.182 276.935);
   --sidebar-primary-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.257 0.09 281.288);
+  --sidebar-accent: oklch(0.35 0.09 281.288);
   --sidebar-accent-foreground: oklch(0.87 0.065 274.039);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.673 0.182 276.935);
@@ -257,7 +258,7 @@
   --ring: oklch(0.707 0.165 254.624);
   --sidebar-primary: oklch(0.707 0.165 254.624);
   --sidebar-ring: oklch(0.707 0.165 254.624);
-  --sidebar-accent: oklch(0.282 0.091 267.935);
+  --sidebar-accent: oklch(0.35 0.091 267.935);
   --sidebar-accent-foreground: oklch(0.882 0.059 254.128);
 }
 :root.dark[data-accent="teal"] {
@@ -267,7 +268,7 @@
   --ring: oklch(0.777 0.152 181.912);
   --sidebar-primary: oklch(0.777 0.152 181.912);
   --sidebar-ring: oklch(0.777 0.152 181.912);
-  --sidebar-accent: oklch(0.277 0.046 192.524);
+  --sidebar-accent: oklch(0.35 0.046 192.524);
   --sidebar-accent-foreground: oklch(0.91 0.096 180.426);
   --arena-rival: oklch(0.718 0.202 349.761);
 }
@@ -278,7 +279,7 @@
   --ring: oklch(0.75 0.183 55.934);
   --sidebar-primary: oklch(0.75 0.183 55.934);
   --sidebar-ring: oklch(0.75 0.183 55.934);
-  --sidebar-accent: oklch(0.266 0.079 36.259);
+  --sidebar-accent: oklch(0.35 0.079 36.259);
   --sidebar-accent-foreground: oklch(0.901 0.076 70.697);
   --streak: oklch(0.86 0.16 95);
   --arena-rival: oklch(0.673 0.182 276.935);
@@ -290,7 +291,7 @@
   --ring: oklch(0.718 0.202 349.761);
   --sidebar-primary: oklch(0.718 0.202 349.761);
   --sidebar-ring: oklch(0.718 0.202 349.761);
-  --sidebar-accent: oklch(0.284 0.109 3.907);
+  --sidebar-accent: oklch(0.35 0.109 3.907);
   --sidebar-accent-foreground: oklch(0.899 0.061 343.231);
   --arena-rival: oklch(0.673 0.182 276.935);
 }
@@ -326,7 +327,6 @@
   50% { transform: translateY(-3px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
 /* The daily plant (feature 046): its own palette, warmer on the dark theme so it reads on dark
    cards. A wilted plant loses colour. It grows and blooms once per new day, only when motion is
    allowed (AC-005). */
@@ -380,6 +380,7 @@
   100% { transform: scale(1.5); opacity: 0; }
 }
 
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
