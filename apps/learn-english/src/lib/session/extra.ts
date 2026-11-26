@@ -10,6 +10,7 @@ import type { DailyLesson, ExtraLesson } from "@/learning/types";
 import { getAllAttendance } from "@/storage/attendance";
 import { getAllCards } from "@/storage/cards";
 import { getAllExtraLessons, getExtraLesson, purchaseExtraLesson, putExtraLesson } from "@/storage/extra-lessons";
+import { getAllTends } from "@/storage/tends";
 import { getAllLessons, getLesson } from "@/storage/lessons";
 import { endPosition, recentWritingIds, type TodayInput } from "./today";
 
@@ -43,8 +44,8 @@ function randomPart(): string {
 
 async function readState(input: TodayInput) {
   const today = localDate(input.now, input.profile.timeZone);
-  const [daily, attendance, extras, cards, lessons] = await Promise.all([getLesson(today), getAllAttendance(), getAllExtraLessons(), getAllCards(), getAllLessons()]);
-  return { today, daily, attendance, extras, cards, lessons };
+  const [daily, attendance, extras, tends, cards, lessons] = await Promise.all([getLesson(today), getAllAttendance(), getAllExtraLessons(), getAllTends(), getAllCards(), getAllLessons()]);
+  return { today, daily, attendance, extras, tends, cards, lessons };
 }
 
 type State = Awaited<ReturnType<typeof readState>>;
@@ -61,7 +62,7 @@ function offerOf(input: TodayInput, state: State): ExtraOffer {
   return {
     today: state.today,
     dailyDone: Boolean(state.daily?.completedAt),
-    balance: pointsBalance(state.attendance, state.extras),
+    balance: pointsBalance(state.attendance, state.extras, state.tends),
     price: nextExtraPrice(state.extras, state.today),
     priceAfter: extraLessonPrice(todays.length + 1),
     open: todays.find((extra) => extra.completedAt === undefined) ?? null,

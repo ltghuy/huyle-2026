@@ -7,7 +7,7 @@ import { getProgress, hashAccountDevice, putProgress } from "./progress.service"
 const NOW = Date.parse("2026-11-03T10:00:00Z"); // Tuesday of ISO week 45
 const OPTS = { now: NOW, maxBytes: 1024, salt: "s".repeat(32) };
 const blob = (text: string) => Buffer.from(text).toString("base64");
-const body = (rev: number, text = "progress", extra: Partial<{ deviceId: string; countMe: boolean }> = {}) => ({
+const body = (rev: number, text = "progress", extra: Partial<{ deviceId: string; countMe: boolean; plant: { days: number; lastDate: string | null } }> = {}) => ({
   rev,
   data: blob(text),
   deviceId: "device-aaaa",
@@ -73,6 +73,16 @@ describe("account progress", () => {
       { week: "2026-W46", device_hash: hash },
     ]);
     expect(hash).not.toContain("device-aaaa");
+  });
+
+  it("stores the reported plant, and keeps it when an older build sends none (046)", async () => {
+    const plant = () => sqlite.prepare("SELECT plant_days AS days, plant_last_date AS lastDate FROM account_progress WHERE user_id = 'u1'").get();
+    await putProgress(db, "u1", body(0), OPTS);
+    expect(plant()).toEqual({ days: null, lastDate: null });
+    await putProgress(db, "u1", body(1, "x", { plant: { days: 12, lastDate: "2026-11-02" } }), OPTS);
+    expect(plant()).toEqual({ days: 12, lastDate: "2026-11-02" });
+    await putProgress(db, "u1", body(2, "y"), OPTS);
+    expect(plant()).toEqual({ days: 12, lastDate: "2026-11-02" });
   });
 
   it("stores the learner's stats choice on the account (AC-028)", async () => {

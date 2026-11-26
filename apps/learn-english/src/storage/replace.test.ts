@@ -55,6 +55,7 @@ describe("replaceAll / resetAll", () => {
       lessons: [],
       extraLessons: [],
       claims: [claim("claim-new")],
+      tends: [],
       attendance: [{ date: "2026-10-20", points: 10, bonus: 0, at: 2 }],
     });
 

@@ -157,6 +157,20 @@ export interface ExtraLesson {
   updatedAt: number;
 }
 
+/**
+ * Points spent tending a friend's plant (feature 046). The row is the spend
+ * record. `id` is `${friendId}#${date}`: the server allows one tending per
+ * friend per date, so two devices that record it merge into one charge.
+ */
+export interface Tend {
+  id: string;
+  friendId: string;
+  /** The tender's local date. */
+  date: string;
+  price: number;
+  at: number;
+}
+
 export interface Attendance {
   date: string;
   points: number;

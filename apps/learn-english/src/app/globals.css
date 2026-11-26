@@ -327,6 +327,59 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+/* The daily plant (feature 046): its own palette, warmer on the dark theme so it reads on dark
+   cards. A wilted plant loses colour. It grows and blooms once per new day, only when motion is
+   allowed (AC-005). */
+.plant-art {
+  --plant-leaf-light: oklch(0.72 0.15 135);
+  --plant-leaf: oklch(0.56 0.14 142);
+  --plant-leaf-dark: oklch(0.42 0.11 148);
+  --plant-vein: oklch(0.8 0.12 130);
+  --plant-stem-light: oklch(0.8 0.17 132);
+  --plant-stem: oklch(0.62 0.16 138);
+  --plant-soil: oklch(0.32 0.04 50);
+  --plant-soil-light: oklch(0.42 0.05 55);
+  --plant-pot-light: oklch(0.72 0.14 52);
+  --plant-pot: oklch(0.6 0.15 45);
+  --plant-pot-dark: oklch(0.46 0.13 40);
+  --plant-seed: oklch(0.55 0.08 65);
+  --plant-petal-light: oklch(0.82 0.14 355);
+  --plant-petal: oklch(0.66 0.23 355);
+  --plant-petal-dark: oklch(0.52 0.22 355);
+  --plant-heart: oklch(0.86 0.16 85);
+  --plant-heart-dark: oklch(0.72 0.17 60);
+  --plant-shadow: oklch(0.55 0.03 20 / 0.28);
+}
+.dark .plant-art {
+  --plant-leaf-light: oklch(0.78 0.15 135);
+  --plant-leaf: oklch(0.62 0.15 142);
+  --plant-leaf-dark: oklch(0.48 0.12 148);
+  --plant-soil: oklch(0.38 0.04 50);
+  --plant-soil-light: oklch(0.48 0.05 55);
+  --plant-shadow: oklch(0 0 0 / 0.4);
+}
+.plant-art[data-wilted] .plant-body {
+  filter: saturate(0.35) brightness(0.95);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plant-grow {
+    transform-origin: 50% 90%;
+    animation: plant-grow 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .plant-burst {
+    animation: plant-burst 1.4s ease-out both;
+  }
+}
+@keyframes plant-grow {
+  from { transform: scale(0.86, 0.7); opacity: 0.6; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes plant-burst {
+  0% { transform: scale(0.4); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
   *,
   *::before,
   *::after {

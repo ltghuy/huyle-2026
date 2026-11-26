@@ -1,3 +1,4 @@
+import { plantReport } from "@/learning/plant";
 import { localDate } from "@/learning/attendance";
 import { mergeSnapshots } from "@/learning/merge";
 import {
@@ -61,7 +62,8 @@ interface SyncTarget {
   apply(profile: Profile, mark: SyncMark): Profile;
   save(mark: SyncMark, now: number): Promise<void>;
   get(): Promise<{ rev: number; data: string; updatedAt: number }>;
-  put(rev: number, data: string, profile: Profile, keepalive: boolean): Promise<{ rev: number }>;
+  /** `state` is what `data` encodes: the account target reports its plant from it (feature 046). */
+  put(rev: number, data: string, state: LearnerState, keepalive: boolean): Promise<{ rev: number }>;
 }
 
 function accountTarget(userId: string): SyncTarget {
@@ -84,7 +86,13 @@ function accountTarget(userId: string): SyncTarget {
       await updateProfile({ account: { ...account, ...mark, linkedAt } }, now);
     },
     get: () => getAccountRemote(),
-    put: (rev, data, profile, keepalive) => putAccountRemote(rev, data, { deviceId: profile.deviceId, countMe: !profile.statsOptOut, keepalive }),
+    put: (rev, data, { profile, attendance }, keepalive) =>
+      putAccountRemote(rev, data, {
+        deviceId: profile.deviceId,
+        countMe: !profile.statsOptOut,
+        plant: plantReport(attendance.map((row) => row.date)),
+        keepalive,
+      }),
   };
 }
 
@@ -210,7 +218,7 @@ async function reconcile(target: SyncTarget, startRev: number, firstRemote: Remo
     }
 
     try {
-      const result = await target.put(rev, local.base64, state.profile, keepalive);
+      const result = await target.put(rev, local.base64, state, keepalive);
       await target.save({ rev: result.rev, lastSyncedAt: Date.now(), dirty: false }, now);
       writeFingerprint(target.key, local.fingerprint);
       return;

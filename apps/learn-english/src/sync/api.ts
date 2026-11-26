@@ -1,3 +1,4 @@
+import type { PlantReport } from "@/server/plant/plant.schema";
 import type { GetProgressResponse, PutProgressResponse } from "@/server/progress/progress.schema";
 
 // Thin fetch wrappers over /api/progress (the account, feature 022; sync codes went in feature 037).
@@ -108,11 +109,14 @@ export async function getAccountRemote(): Promise<GetProgressResponse> {
   return (await (await send("GET")).json()) as GetProgressResponse;
 }
 
-/** `rev` 0 creates the account's first copy; `deviceId` and `countMe` feed the owner's usage counts. */
+/**
+ * `rev` 0 creates the account's first copy; `deviceId` and `countMe` feed the owner's usage counts;
+ * `plant` is the learner's own growth, which friends see (feature 046).
+ */
 export async function putAccountRemote(
   rev: number,
   data: string,
-  { deviceId, countMe, keepalive = false }: { deviceId: string; countMe: boolean; keepalive?: boolean },
+  { deviceId, countMe, plant, keepalive = false }: { deviceId: string; countMe: boolean; plant?: PlantReport; keepalive?: boolean },
 ): Promise<PutProgressResponse> {
-  return (await (await send("PUT", { body: { rev, data, deviceId, countMe }, keepalive })).json()) as PutProgressResponse;
+  return (await (await send("PUT", { body: { rev, data, deviceId, countMe, plant }, keepalive })).json()) as PutProgressResponse;
 }

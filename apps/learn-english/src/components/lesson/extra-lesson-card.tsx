@@ -22,7 +22,7 @@ import type { ContentIndex } from "@/lib/session/content-index";
 import { buyExtraLesson, getExtraOffer } from "@/lib/session/extra";
 import { cn } from "@/lib/utils";
 
-const OFFER_STORES = ["lessons", "attendance", "extraLessons", "cards"] as const;
+const OFFER_STORES = ["lessons", "attendance", "extraLessons", "tends", "cards"] as const;
 
 interface ExtraLessonCardProps {
   profile: Pick<Profile, "level" | "timeZone" | "vocabSet">;

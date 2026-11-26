@@ -1,8 +1,8 @@
 import { openDB, type IDBPDatabase, type IDBPTransaction } from "idb";
-import type { Attempt, Attendance, DailyLesson, ExtraLesson, StoredCard, StoredClaim } from "@/learning/types";
+import type { Attempt, Attendance, DailyLesson, ExtraLesson, StoredCard, StoredClaim, Tend } from "@/learning/types";
 
 export const DB_NAME = "learn-english";
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 /** One row of the `meta` store: a small key-value record (the profile lives under "profile"). */
 export interface MetaRecord<T = unknown> {
@@ -26,6 +26,7 @@ export interface StoreValues {
   lessons: DailyLesson;
   extraLessons: ExtraLesson;
   claims: StoredClaim;
+  tends: Tend;
   attendance: Attendance;
   meta: MetaRecord;
   content: ContentCacheEntry;
@@ -45,6 +46,8 @@ const STORES: { [S in StoreName]: { keyPath: string; indexes: Record<string, str
   extraLessons: { keyPath: "id", indexes: { date: "date" }, since: 2 },
   // Translate answers the learner claimed are correct (feature 016).
   claims: { keyPath: "id", indexes: { status: "status" }, since: 3 },
+  // Points spent tending friends' plants (feature 046).
+  tends: { keyPath: "id", indexes: { date: "date" }, since: 4 },
   attendance: { keyPath: "date", indexes: {}, since: 1 },
   meta: { keyPath: "key", indexes: {}, since: 1 },
   content: { keyPath: "key", indexes: {}, since: 1 },

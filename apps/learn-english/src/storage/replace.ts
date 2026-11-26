@@ -9,22 +9,24 @@ import { getDb, type StoreName } from "./db";
 import { getAllExtraLessons } from "./extra-lessons";
 import { getAllLessons } from "./lessons";
 import { createDefaultProfile, getProfile } from "./meta";
+import { getAllTends } from "./tends";
 
 /** The stores that hold the learner's progress (the content cache is left alone). */
-export const LEARNER_STORES = ["cards", "attempts", "lessons", "extraLessons", "claims", "attendance", "meta"] as const satisfies readonly StoreName[];
+export const LEARNER_STORES = ["cards", "attempts", "lessons", "extraLessons", "claims", "tends", "attendance", "meta"] as const satisfies readonly StoreName[];
 
 /** Everything the learner stores in this browser, read in parallel. */
 export async function readLearnerState(now: number): Promise<LearnerState> {
-  const [profile, cards, attempts, lessons, extraLessons, claims, attendance] = await Promise.all([
+  const [profile, cards, attempts, lessons, extraLessons, claims, tends, attendance] = await Promise.all([
     getProfile(),
     getAllCards(),
     getAllAttempts(),
     getAllLessons(),
     getAllExtraLessons(),
     getClaims(),
+    getAllTends(),
     getAllAttendance(),
   ]);
-  return { profile: profile ?? createDefaultProfile(now), cards, attempts, lessons, extraLessons, claims, attendance };
+  return { profile: profile ?? createDefaultProfile(now), cards, attempts, lessons, extraLessons, claims, tends, attendance };
 }
 
 /**
@@ -40,6 +42,7 @@ export async function replaceAll(state: LearnerState): Promise<void> {
     for (const lesson of state.lessons) await tx.put("lessons", lesson);
     for (const extra of state.extraLessons) await tx.put("extraLessons", extra);
     for (const claim of state.claims) await tx.put("claims", claim);
+    for (const tend of state.tends) await tx.put("tends", tend);
     for (const row of state.attendance) await tx.put("attendance", row);
     await tx.put("meta", { key: "profile", value: state.profile });
   });
@@ -52,6 +55,7 @@ const DEVICE_KEYS = [
   "learn-english:backup-reminder-dismissed", // src/components/settings/backup-reminder.tsx
   "learn-english:ai-keys", // src/lib/ai-keys.ts: the learner's Google AI keys (feature 033)
   "learn-english:announcements-seen", // src/lib/announcements.ts: announcements read in the bell (feature 034)
+  "learn-english:plant-seen", // src/components/plant/plant-panel.tsx: the plant growth last shown (feature 046)
 ] as const;
 
 /**
@@ -74,6 +78,6 @@ export async function clearDevice(now: number): Promise<Profile> {
 /** Clears all progress on this device and starts again with a default profile. */
 export async function resetAll(now: number): Promise<Profile> {
   const profile = createDefaultProfile(now);
-  await replaceAll({ profile, cards: [], attempts: [], lessons: [], extraLessons: [], claims: [], attendance: [] });
+  await replaceAll({ profile, cards: [], attempts: [], lessons: [], extraLessons: [], claims: [], tends: [], attendance: [] });
   return profile;
 }

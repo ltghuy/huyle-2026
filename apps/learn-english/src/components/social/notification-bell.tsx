@@ -21,6 +21,7 @@ import {
   type Announcement,
 } from "@/lib/announcements";
 import { useAccount } from "@/hooks/use-account";
+import { PLANT_RECEIVED_KEY } from "@/lib/plant-client";
 import { fetchAdminContact, fetchNotifications, markNotificationsRead, respondToRequest, SocialError } from "@/lib/social-client";
 import { cn } from "@/lib/utils";
 import { SOCIAL_MESSAGES, type NotificationItem, type NotificationsResponse, type PulseResponse } from "@/server/social/social.schema";
@@ -55,6 +56,7 @@ function itemText(item: NotificationItem) {
   const name = <span className="font-semibold">{item.actor.name}</span>;
   if (item.kind === "friend_request") return <>{name} muốn kết bạn với bạn</>;
   if (item.kind === "friend_added") return <>Bạn và {name} đã là bạn bè</>;
+  if (item.kind === "plant_tended") return <>{name} đã chăm cây của bạn</>;
   return <>{name} đã đồng ý kết bạn</>;
 }
 
@@ -202,6 +204,8 @@ export function NotificationBell({ className }: { className?: string }) {
     try {
       const data = await queryClient.fetchQuery({ queryKey: NOTIFICATIONS_KEY, queryFn: fetchNotifications, staleTime: 0, retry: false });
       if (!data.items.some((item) => !item.read)) return;
+      // A friend tended the plant (feature 046, AC-014): the home card picks up the new day.
+      if (data.items.some((item) => !item.read && item.kind === "plant_tended")) void queryClient.invalidateQueries({ queryKey: PLANT_RECEIVED_KEY });
       await markNotificationsRead();
       queryClient.setQueryData<PulseResponse>(SOCIAL_KEY, (old) => (old ? { ...old, unread: 0 } : old));
     } catch {

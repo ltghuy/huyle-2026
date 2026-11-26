@@ -81,6 +81,7 @@ const state: LearnerState = {
   lessons: [lesson("2026-10-12"), lesson("2026-10-13"), lesson("2026-10-26")],
   extraLessons: [],
   claims: [],
+  tends: [],
   attempts: [attempt("a1", "word:cat", NOW - DAY)],
 };
 
@@ -97,7 +98,7 @@ describe("buildSnapshot", () => {
 
   it("drops the device id and computes the summary", () => {
     const snapshot = buildSnapshot(state, NOW, TZ);
-    expect(snapshot).toMatchObject({ app: "learn-english", version: 4, exportedAt: NOW });
+    expect(snapshot).toMatchObject({ app: "learn-english", version: 5, exportedAt: NOW });
     expect(snapshot.data.meta).not.toHaveProperty("deviceId");
     expect(snapshot.summary).toEqual({ wordsLearned: 2, points: 50, streak: 3 });
   });
@@ -128,6 +129,16 @@ describe("buildSnapshot", () => {
     delete v3data.claims;
     const parsed = parseSnapshot({ ...v4, version: 3, data: v3data });
     expect(parsed.ok && parsed.snapshot.data.claims).toEqual([]);
+  });
+
+  it("reads a version 4 file (before tending) with none, and keeps tends in a new one (046)", () => {
+    const tend = { id: "friend-1#2026-10-26", friendId: "friend-1", date: "2026-10-26", price: 50, at: NOW };
+    const v5 = buildSnapshot({ ...state, tends: [tend] }, NOW, TZ);
+    expect(v5.data.tends).toEqual([tend]);
+    const v4data: Partial<typeof v5.data> = { ...v5.data };
+    delete v4data.tends;
+    const parsed = parseSnapshot({ ...v5, version: 4, data: v4data });
+    expect(parsed.ok && parsed.snapshot.data.tends).toEqual([]);
   });
 
   it("keeps open claims and recent shown ones, drops finished and old shown ones (016)", () => {
@@ -239,7 +250,7 @@ describe("parseSnapshot", () => {
   });
 
   it("rejects a newer version", () => {
-    expect(parseSnapshot({ ...snapshot, version: 5 })).toEqual({ ok: false, reason: "newer-version" });
+    expect(parseSnapshot({ ...snapshot, version: 6 })).toEqual({ ok: false, reason: "newer-version" });
   });
 
   it("upgrades an older version through the migration chain", () => {
@@ -254,6 +265,7 @@ describe("parseSnapshot", () => {
       1: MIGRATIONS[1],
       2: MIGRATIONS[2],
       3: MIGRATIONS[3],
+      4: MIGRATIONS[4],
     };
     expect(parseSnapshot(v0, migrations)).toEqual({ ok: true, snapshot });
     expect(parseSnapshot(v0)).toEqual({ ok: false, reason: "invalid" });

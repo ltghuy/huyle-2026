@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/site";
 import { ClosingCta } from "@/components/home/closing-cta";
 import { ArenaStats } from "@/components/profile/arena-stats";
 import { AttendanceSummary } from "@/components/profile/attendance-summary";
+import { BloomCollection } from "@/components/plant/bloom-collection";
 import { ProgressInsights } from "@/components/profile/progress-insights";
 import { Mascot } from "@/components/mascot/mascot";
 import { PageHero } from "@/components/shell/page-hero";
@@ -28,6 +29,7 @@ export default function ProfilePage() {
           </div>
           <AttendanceSummary />
         </section>
+        <BloomCollection />
         <section aria-labelledby="progress-heading" className="grid gap-4">
           <div className="px-4 md:px-8">
             <SectionHeading id="progress-heading" eyebrow="Tiến bộ" title="Bạn đã học được bao nhiêu" description="Học hết một trình độ để nhận chứng nhận của trình độ đó." />

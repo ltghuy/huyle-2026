@@ -1,5 +1,5 @@
 import type { LearnerState, SnapshotData, SnapshotMeta } from "./snapshot";
-import type { Attempt, Attendance, ClaimStatus, DailyLesson, ExtraLesson, Profile, StoredCard, StoredClaim } from "./types";
+import type { Attempt, Attendance, ClaimStatus, DailyLesson, ExtraLesson, Profile, StoredCard, StoredClaim, Tend } from "./types";
 
 function byKey<T>(rows: readonly T[], key: (row: T) => string): Map<string, T> {
   return new Map(rows.map((row) => [key(row), row]));
@@ -103,6 +103,10 @@ export function mergeSnapshots(local: LearnerState, remote: SnapshotData): Learn
       compareText(a.id, b.id),
     ),
     claims: unionBy<StoredClaim>(local.claims, remote.claims, (claim) => claim.id, pickClaim).sort((a, b) =>
+      compareText(a.id, b.id),
+    ),
+    // One tending per friend per date (feature 046): the same id from two devices is one charge.
+    tends: unionBy<Tend>(local.tends, remote.tends, (tend) => tend.id, (mine, theirs) => (mine.at <= theirs.at ? mine : theirs)).sort((a, b) =>
       compareText(a.id, b.id),
     ),
     attempts: unionBy<Attempt>(local.attempts, remote.attempts, (attempt) => attempt.id, (mine) => mine).sort(

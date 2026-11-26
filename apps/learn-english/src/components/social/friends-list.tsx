@@ -2,9 +2,10 @@
 
 import { useId, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { MoreHorizontal, RotateCw, UserMinus, Users } from "lucide-react";
+import { MoreHorizontal, RotateCw, Sprout, UserMinus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { AccountAvatar } from "@/components/account/account-avatar";
+import { TendDialog } from "@/components/plant/tend-dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -48,7 +49,15 @@ export function FriendAvatar({ friend, className }: { friend: Friend; className?
   );
 }
 
-function FriendRow({ friend, now, roomy, onRemove }: { friend: Friend; now: number; roomy: boolean; onRemove: (friend: Friend) => void }) {
+interface FriendRowProps {
+  friend: Friend;
+  now: number;
+  roomy: boolean;
+  onTend: (friend: Friend) => void;
+  onRemove: (friend: Friend) => void;
+}
+
+function FriendRow({ friend, now, roomy, onTend, onRemove }: FriendRowProps) {
   const status = friend.online ? "Đang trực tuyến" : lastActive(friend.lastSeenAt, now);
   return (
     <li className={cn("group/friend flex items-center gap-2.5 rounded-md px-2 py-1.5", roomy ? "min-h-16 hover:bg-muted" : "min-h-12 hover:bg-sidebar-accent")}>
@@ -64,6 +73,10 @@ function FriendRow({ friend, now, roomy, onRemove }: { friend: Friend; now: numb
           <MoreHorizontal aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {/* Feature 046, AC-009. */}
+          <DropdownMenuItem onClick={() => onTend(friend)}>
+            <Sprout aria-hidden /> Chăm cây
+          </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={() => onRemove(friend)}>
             <UserMinus aria-hidden /> Xóa bạn
           </DropdownMenuItem>
@@ -103,6 +116,7 @@ export function FriendsList({ heading = true, className, listClassName, roomy = 
   const { signedIn, query } = useSocial();
   const queryClient = useQueryClient();
   const [removing, setRemoving] = useState<Friend | null>(null);
+  const [tending, setTending] = useState<Friend | null>(null);
   const [busy, setBusy] = useState(false);
   // The sidebar and the phone card can both be in the page.
   const titleId = useId();
@@ -129,6 +143,10 @@ export function FriendsList({ heading = true, className, listClassName, roomy = 
 
   function handleRetry() {
     void query.refetch();
+  }
+
+  function handleCloseTend() {
+    setTending(null);
   }
 
   function handleOpenChange(open: boolean) {
@@ -163,7 +181,7 @@ export function FriendsList({ heading = true, className, listClassName, roomy = 
       ) : (
         <ul className={cn("grid min-h-0 content-start gap-0.5 overflow-y-auto overscroll-contain", listClassName)}>
           {friends.map((friend) => (
-            <FriendRow key={friend.id} friend={friend} now={data.now} roomy={roomy} onRemove={setRemoving} />
+            <FriendRow key={friend.id} friend={friend} now={data.now} roomy={roomy} onTend={setTending} onRemove={setRemoving} />
           ))}
         </ul>
       )}
@@ -181,6 +199,7 @@ export function FriendsList({ heading = true, className, listClassName, roomy = 
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <TendDialog friend={tending} onClose={handleCloseTend} />
     </section>
   );
 }

@@ -10,18 +10,19 @@ import { cn } from "@/lib/utils";
 import { pointsBalance } from "@/learning/points";
 import { getAllAttendance } from "@/storage/attendance";
 import { getAllExtraLessons } from "@/storage/extra-lessons";
+import { getAllTends } from "@/storage/tends";
 import { StreakTopTen } from "@/components/leaderboard/streak-top-ten";
 import { ensureProfile } from "@/hooks/use-profile";
 import { calendarWeeks, dayMonth, type CalendarDay } from "./progress-math";
 
-const STORES = ["meta", "attendance", "extraLessons"] as const;
+const STORES = ["meta", "attendance", "extraLessons", "tends"] as const;
 const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
 async function loadAttendance() {
-  const [profile, attendance, extras] = await Promise.all([ensureProfile(), getAllAttendance(), getAllExtraLessons()]);
+  const [profile, attendance, extras, tends] = await Promise.all([ensureProfile(), getAllAttendance(), getAllExtraLessons(), getAllTends()]);
   const today = localDate(Date.now(), profile.timeZone);
   const dates = attendance.map((row) => row.date);
-  const balance = Math.max(0, pointsBalance(attendance, extras));
+  const balance = Math.max(0, pointsBalance(attendance, extras, tends));
   return { today, balance, earned: totalPoints(attendance), ...streaks(dates, today), attended: new Set(dates) };
 }
 

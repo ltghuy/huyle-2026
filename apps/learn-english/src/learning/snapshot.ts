@@ -15,6 +15,7 @@ import {
   type Profile,
   type StoredCard,
   type StoredClaim,
+  type Tend,
 } from "./types";
 
 export const SNAPSHOT_APP = "learn-english";
@@ -26,8 +27,10 @@ export const SNAPSHOT_APP = "learn-english";
  * file upgrades with none.
  * 4 (feature 016): `claims`, translate answers the learner claimed are
  * correct. A version 3 file upgrades with none.
+ * 5 (feature 046): `tends`, points spent tending friends' plants. A version 4
+ * file upgrades with none.
  */
-export const SNAPSHOT_VERSION = 4;
+export const SNAPSHOT_VERSION = 5;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LESSON_DAYS = 14;
@@ -43,6 +46,7 @@ export interface LearnerState {
   lessons: DailyLesson[];
   extraLessons: ExtraLesson[];
   claims: StoredClaim[];
+  tends: Tend[];
   attempts: Attempt[];
 }
 
@@ -60,6 +64,7 @@ export interface SnapshotData {
   lessons: DailyLesson[];
   extraLessons: ExtraLesson[];
   claims: StoredClaim[];
+  tends: Tend[];
   attempts: Attempt[];
 }
 
@@ -179,6 +184,14 @@ const attendanceSchema = z.object({
   at: time,
 }) satisfies z.ZodType<Attendance>;
 
+const tendSchema = z.object({
+  id: z.string().min(1).max(200),
+  friendId: z.string().min(1).max(100),
+  date: localDateSchema,
+  price: count,
+  at: time,
+}) satisfies z.ZodType<Tend>;
+
 // Unknown keys (deviceId and sync included) are stripped by z.object.
 const metaSchema = z.object({
   // Code units, not characters: a name of 40 characters can be longer in UTF-16.
@@ -214,6 +227,7 @@ export const snapshotSchema = z.object({
     lessons: z.array(lessonSchema),
     extraLessons: z.array(extraLessonSchema),
     claims: z.array(claimSchema),
+    tends: z.array(tendSchema),
     attempts: z.array(attemptSchema),
   }),
 }) satisfies z.ZodType<Snapshot>;
@@ -272,10 +286,10 @@ function trimClaims(claims: readonly StoredClaim[], now: number): StoredClaim[] 
 }
 
 /** `points` is what the learner has now: earned minus spent, never shown below 0. */
-export function summarize(data: Pick<SnapshotData, "cards" | "attendance" | "extraLessons">, today: string): Snapshot["summary"] {
+export function summarize(data: Pick<SnapshotData, "cards" | "attendance" | "extraLessons" | "tends">, today: string): Snapshot["summary"] {
   return {
     wordsLearned: data.cards.filter((card) => card.itemId.startsWith("word:")).length,
-    points: Math.max(0, pointsBalance(data.attendance, data.extraLessons)),
+    points: Math.max(0, pointsBalance(data.attendance, data.extraLessons, data.tends)),
     streak: streaks(
       data.attendance.map((row) => row.date),
       today,
@@ -289,7 +303,7 @@ export type ProgressSummary = Snapshot["summary"] & {
   hardWords: number;
 };
 
-export function progressSummary(state: Pick<LearnerState, "cards" | "attendance" | "extraLessons" | "attempts">, today: string): ProgressSummary {
+export function progressSummary(state: Pick<LearnerState, "cards" | "attendance" | "extraLessons" | "tends" | "attempts">, today: string): ProgressSummary {
   return {
     ...summarize(state, today),
     grammarLearned: state.cards.filter((card) => card.itemId.startsWith("grammar:")).length,
@@ -309,6 +323,7 @@ export function buildSnapshot(state: LearnerState, now: number, timeZone: string
     // Older extra lessons keep their price (it still counts as spent) but not their plan.
     extraLessons: state.extraLessons.map((extra) => (extra.date >= firstLessonDate ? extra : { ...extra, plan: [] })),
     claims: trimClaims(state.claims, now),
+    tends: state.tends,
     attempts: trimAttempts(state.attempts, now),
   };
   return { app: SNAPSHOT_APP, version: SNAPSHOT_VERSION, exportedAt: now, summary: summarize(data, today), data };
@@ -334,6 +349,11 @@ export const MIGRATIONS: Record<number, Migration> = {
   3: (snapshot) => {
     const data = snapshot.data as Record<string, unknown> | undefined;
     return data && typeof data === "object" ? { ...snapshot, data: { ...data, claims: [] } } : snapshot;
+  },
+  // 4 → 5: no friend's plant was tended before version 5.
+  4: (snapshot) => {
+    const data = snapshot.data as Record<string, unknown> | undefined;
+    return data && typeof data === "object" ? { ...snapshot, data: { ...data, tends: [] } } : snapshot;
   },
 };
 

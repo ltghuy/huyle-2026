@@ -25,6 +25,9 @@ export const E2E_USERS = {
   // Only the Cộng đồng invite spec uses these two (feature 045).
   giang: { id: "e2e-giang", name: "Giang", token: "e2e-token-giang" },
   hieu: { id: "e2e-hieu", name: "Hiếu", token: "e2e-token-hieu" },
+  // Only the plant spec uses these two (feature 046); they start as friends.
+  mai: { id: "e2e-mai", name: "Mai", token: "e2e-token-mai" },
+  nam: { id: "e2e-nam", name: "Nam", token: "e2e-token-nam" },
 } as const;
 
 /** The preview's Better Auth secret: from the environment, else `.dev.vars` (which the preview reads). */

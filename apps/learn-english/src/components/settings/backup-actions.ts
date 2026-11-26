@@ -54,8 +54,8 @@ export async function applySnapshot(snapshot: Snapshot): Promise<"merged" | "rep
     return "merged";
   }
   const profile: Profile = { ...snapshot.data.meta, deviceId: local?.deviceId ?? crypto.randomUUID() };
-  const { cards, attempts, lessons, extraLessons, claims, attendance } = snapshot.data;
-  await replaceAll({ profile, cards, attempts, lessons, extraLessons, claims, attendance });
+  const { cards, attempts, lessons, extraLessons, claims, tends, attendance } = snapshot.data;
+  await replaceAll({ profile, cards, attempts, lessons, extraLessons, claims, tends, attendance });
   return "replaced";
 }
 

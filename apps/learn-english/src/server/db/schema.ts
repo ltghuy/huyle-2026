@@ -192,6 +192,11 @@ export const accountProgress = sqliteTable("account_progress", {
   size: integer("size").notNull(),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
+  // The daily plant (feature 046): own completed lesson days and the latest one, computed by the
+  // browser from the merged progress and sent with each upload, so friends can see the plant.
+  // Null until a device with feature 046 uploads.
+  plantDays: integer("plant_days"),
+  plantLastDate: text("plant_last_date"),
 });
 
 // Weeks an account was active, per device (feature 022, AC-027): `week` is the ISO week
@@ -352,7 +357,7 @@ export const notifications = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: ["friend_request", "friend_added", "friend_accepted"] }).notNull(),
+    kind: text("kind", { enum: ["friend_request", "friend_added", "friend_accepted", "plant_tended"] }).notNull(),
     actorId: text("actor_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
@@ -362,5 +367,25 @@ export const notifications = sqliteTable(
   (table) => [
     index("notifications_user_created").on(table.userId, table.createdAt),
     uniqueIndex("notifications_user_kind_actor").on(table.userId, table.kind, table.actorId),
+  ],
+);
+
+// Friends tending each other's plant (feature 046): one row per tender, owner and the tender's
+// local date, each one day of the owner's growth. The owner's rows go with their account; a
+// deleted tender's gift stays (`tender_id` set to null).
+export const plantTends = sqliteTable(
+  "plant_tends",
+  {
+    id: text("id").primaryKey(),
+    tenderId: text("tender_id").references(() => user.id, { onDelete: "set null" }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    date: text("date").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("plant_tends_once").on(table.tenderId, table.ownerId, table.date),
+    index("plant_tends_owner").on(table.ownerId, table.date),
   ],
 );

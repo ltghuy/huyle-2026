@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plantReportSchema } from "@/server/plant/plant.schema";
 
 // Request and response shapes of /api/progress (feature 022), shared with the sync client. The
 // account comes from the session cookie; the body carries the same gzipped snapshot as sync codes.
@@ -22,6 +23,8 @@ export const putProgressBodySchema = z.object({
   deviceId: z.string().regex(/^[0-9A-Za-z-]{8,64}$/),
   /** False when the learner turned off "Gửi thống kê ẩn danh" (AC-028). */
   countMe: z.boolean(),
+  /** Own plant growth from the merged progress (feature 046); older builds don't send it. */
+  plant: plantReportSchema.optional(),
 });
 
 export type PutProgressBody = z.infer<typeof putProgressBodySchema>;

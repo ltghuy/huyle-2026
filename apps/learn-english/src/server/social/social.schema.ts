@@ -54,7 +54,7 @@ export interface PulseResponse {
   unread: number;
 }
 
-export type NotificationKind = "friend_request" | "friend_added" | "friend_accepted";
+export type NotificationKind = "friend_request" | "friend_added" | "friend_accepted" | "plant_tended";
 
 export interface NotificationItem {
   id: string;

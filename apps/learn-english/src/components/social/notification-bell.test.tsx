@@ -81,6 +81,14 @@ describe("NotificationBell (feature 031)", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Thông báo" })).toBeInTheDocument());
   });
 
+  it("says when a friend tended the learner's plant (046 AC-014)", async () => {
+    const TENDED = { id: "n2", kind: "plant_tended" as const, actor: { id: "lan", name: "Lan", image: null }, createdAt: NOW - 60_000, read: false, pending: false };
+    fetchNotifications.mockResolvedValue({ now: NOW, items: [TENDED] });
+    render(<NotificationBell />);
+    const dialog = await openBell();
+    expect(await within(dialog).findByText(/đã chăm cây của bạn/)).toHaveTextContent("Lan đã chăm cây của bạn");
+  });
+
   it("accepts a request from the bell (AC-005)", async () => {
     respondToRequest.mockResolvedValue({ state: "friends" });
     render(<NotificationBell />);

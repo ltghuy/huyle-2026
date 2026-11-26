@@ -10,6 +10,11 @@ vi.mock("@/hooks/use-account", () => ({
 }));
 const pulse = vi.fn<() => Promise<PulseResponse>>();
 const removeFriend = vi.fn();
+const fetchFriendPlant = vi.fn();
+vi.mock("@/lib/plant-client", async (original) => ({
+  ...(await original<typeof import("@/lib/plant-client")>()),
+  fetchFriendPlant: (...args: unknown[]) => fetchFriendPlant(...args),
+}));
 vi.mock("@/lib/social-client", async (original) => ({
   ...(await original<typeof import("@/lib/social-client")>()),
   pulse: () => pulse(),
@@ -66,6 +71,19 @@ describe("FriendsList (feature 031)", () => {
     expect(await screen.findByText("Không tải được danh sách bạn bè.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
     expect(await screen.findByText("Lan")).toBeInTheDocument();
+  });
+
+  it("offers Chăm cây above Xóa bạn and opens the friend's plant (046 AC-009, AC-010)", async () => {
+    pulse.mockResolvedValue(DATA);
+    fetchFriendPlant.mockResolvedValue({ days: 13, lastDate: null, received: 1, tendedToday: false });
+    render(<FriendsList />);
+    fireEvent.click(await screen.findByRole("button", { name: "Tùy chọn cho Lan" }));
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent?.trim())).toEqual(["Chăm cây", "Xóa bạn"]);
+    fireEvent.click(items[0]);
+    expect(await screen.findByRole("heading", { name: "Cây của Lan" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Cây của Lan: cây non, ngày 14/365" })).toBeInTheDocument();
+    expect(fetchFriendPlant).toHaveBeenCalledWith("lan", expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
   });
 
   it("removes a friend after confirming (AC-019, AC-020)", async () => {

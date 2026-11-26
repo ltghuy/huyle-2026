@@ -13,7 +13,7 @@ describe("getDb", () => {
     await getDb();
     const request = indexedDB.open("learn-english");
     const db = await new Promise<IDBDatabase>((resolve) => (request.onsuccess = () => resolve(request.result)));
-    expect([...db.objectStoreNames].toSorted()).toEqual(["attempts", "attendance", "cards", "claims", "content", "extraLessons", "lessons", "meta"]);
+    expect([...db.objectStoreNames].toSorted()).toEqual(["attempts", "attendance", "cards", "claims", "content", "extraLessons", "lessons", "meta", "tends"]);
     const tx = db.transaction(["cards", "attempts"]);
     expect([...tx.objectStore("cards").indexNames]).toEqual(["due"]);
     expect([...tx.objectStore("attempts").indexNames].toSorted()).toEqual(["at", "itemId_at"]);

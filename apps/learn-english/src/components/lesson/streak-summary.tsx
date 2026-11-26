@@ -7,9 +7,10 @@ import { localDate, streaks } from "@/learning/attendance";
 import { pointsBalance } from "@/learning/points";
 import { getAllAttendance } from "@/storage/attendance";
 import { getAllExtraLessons } from "@/storage/extra-lessons";
+import { getAllTends } from "@/storage/tends";
 import { useStorageQuery } from "@/hooks/use-storage-query";
 
-const STORES = ["attendance", "extraLessons"] as const;
+const STORES = ["attendance", "extraLessons", "tends"] as const;
 
 /** The cat's mood next to the streak (020 AC-005, 021): sleepy until today's lesson, then happy, cheering from 7 days. */
 export function mascotMood(streak: number, learnedToday: boolean): MascotMood {
@@ -20,10 +21,10 @@ export function mascotMood(streak: number, learnedToday: boolean): MascotMood {
 /** Current streak and the points the learner has now (earned minus spent, 013 AC-002), shown on the home page. */
 export function StreakSummary({ timeZone }: { timeZone: string }) {
   const query = useCallback(async () => {
-    const [rows, extras] = await Promise.all([getAllAttendance(), getAllExtraLessons()]);
+    const [rows, extras, tends] = await Promise.all([getAllAttendance(), getAllExtraLessons(), getAllTends()]);
     const today = localDate(Date.now(), timeZone);
     const dates = rows.map((row) => row.date);
-    return { streak: streaks(dates, today).current, learnedToday: dates.includes(today), points: Math.max(0, pointsBalance(rows, extras)) };
+    return { streak: streaks(dates, today).current, learnedToday: dates.includes(today), points: Math.max(0, pointsBalance(rows, extras, tends)) };
   }, [timeZone]);
   const summary = useStorageQuery(["streak", timeZone], query, STORES);
   if (summary.status !== "ready") return <div className="h-16" aria-hidden />;

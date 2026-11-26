@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mergeSnapshots } from "./merge";
 import { toSnapshotMeta, type LearnerState, type SnapshotData } from "./snapshot";
-import type { Attempt, ClaimStatus, DailyLesson, ExtraLesson, Profile, StoredCard, StoredClaim } from "./types";
+import type { Attempt, ClaimStatus, DailyLesson, ExtraLesson, Profile, StoredCard, StoredClaim, Tend } from "./types";
 
 function card(extra: Partial<StoredCard> = {}): StoredCard {
   return {
@@ -55,16 +55,30 @@ const profile: Profile = {
 };
 
 function local(extra: Partial<LearnerState> = {}): LearnerState {
-  return { profile, cards: [], attendance: [], lessons: [], extraLessons: [], claims: [], attempts: [], ...extra };
+  return { profile, cards: [], attendance: [], lessons: [], extraLessons: [], claims: [], tends: [], attempts: [], ...extra };
 }
 
 function remote(extra: Partial<SnapshotData> = {}): SnapshotData {
-  return { meta: toSnapshotMeta(profile), cards: [], attendance: [], lessons: [], extraLessons: [], claims: [], attempts: [], ...extra };
+  return { meta: toSnapshotMeta(profile), cards: [], attendance: [], lessons: [], extraLessons: [], claims: [], tends: [], attempts: [], ...extra };
 }
 
 function extra(id: string, more: Partial<ExtraLesson> = {}): ExtraLesson {
   return { id, date: "2026-10-30", price: 10, purchasedAt: 1, contentVersion: 1, plan: [], position: { part: 0, index: 0 }, updatedAt: 1, ...more };
 }
+
+describe("tends (046)", () => {
+  const tend = (at: number): Tend => ({ id: "friend-1#2026-11-27", friendId: "friend-1", date: "2026-11-27", price: 50, at });
+
+  it("keeps one charge when two devices record the same tending", () => {
+    const merged = mergeSnapshots(local({ tends: [tend(5)] }), remote({ tends: [tend(3)] }));
+    expect(merged.tends).toEqual([tend(3)]);
+  });
+
+  it("keeps tendings of different friends or dates", () => {
+    const other = { ...tend(4), id: "friend-2#2026-11-27", friendId: "friend-2" };
+    expect(mergeSnapshots(local({ tends: [tend(5)] }), remote({ tends: [other] })).tends).toHaveLength(2);
+  });
+});
 
 describe("mergeSnapshots", () => {
   it("keeps every device's extra lesson purchases (013 AC-018)", () => {

@@ -70,3 +70,17 @@ INSERT INTO `user` (`id`, `name`, `email`, `email_verified`, `image`, `stats_opt
 INSERT INTO `session` (`id`, `user_id`, `token`, `expires_at`, `ip_address`, `user_agent`, `created_at`, `updated_at`) VALUES
   ('e2e-session-giang', 'e2e-giang', 'e2e-token-giang', 4102444800000, NULL, NULL, 1767225600000, 1767225600000),
   ('e2e-session-hieu', 'e2e-hieu', 'e2e-token-hieu', 4102444800000, NULL, NULL, 1767225600000, 1767225600000);
+
+-- Two friends for the plant spec (feature 046): Mai tends Nam's plant. Friends from the start, and
+-- no other spec uses them.
+INSERT INTO `user` (`id`, `name`, `email`, `email_verified`, `image`, `stats_opt_out`, `created_at`, `updated_at`) VALUES
+  ('e2e-mai', 'Mai', 'mai@e2e.test', 1, NULL, 0, 1767225600000, 1767225600000),
+  ('e2e-nam', 'Nam', 'nam@e2e.test', 1, NULL, 0, 1767225600000, 1767225600000);
+
+INSERT INTO `session` (`id`, `user_id`, `token`, `expires_at`, `ip_address`, `user_agent`, `created_at`, `updated_at`) VALUES
+  ('e2e-session-mai', 'e2e-mai', 'e2e-token-mai', 4102444800000, NULL, NULL, 1767225600000, 1767225600000),
+  ('e2e-session-nam', 'e2e-nam', 'e2e-token-nam', 4102444800000, NULL, NULL, 1767225600000, 1767225600000);
+
+INSERT INTO `friendships` (`user_id`, `friend_id`, `created_at`) VALUES
+  ('e2e-mai', 'e2e-nam', 1767225600000),
+  ('e2e-nam', 'e2e-mai', 1767225600000);

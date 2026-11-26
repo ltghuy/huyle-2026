@@ -30,6 +30,7 @@ async function remotePayload(extra: Partial<LearnerState> = {}): Promise<string>
     lessons: [],
     extraLessons: [],
     claims: [],
+        tends: [],
     attendance: [
       { date: "2026-10-20", points: 10, bonus: 0, at: NOW - 6000 },
       { date: "2026-10-21", points: 10, bonus: 0, at: NOW - 4000 },
@@ -76,6 +77,15 @@ describe("pushNow", () => {
     expect((await getProfile())?.account).toMatchObject({ rev: 2, dirty: false });
     const uploaded = await decodeRow(server.account!.data);
     expect(uploaded.data.attempts.map((a) => a.id)).toEqual(["local-1", "local-2"]);
+  });
+
+  it("reports the learner's own plant growth with the upload (046)", async () => {
+    await linked();
+    await addAttendance({ date: "2026-10-21", points: 20, bonus: 0, at: NOW });
+
+    await pushNow();
+
+    expect(server.calls.find((c) => c.method === "PUT")?.body).toMatchObject({ plant: { days: 2, lastDate: "2026-10-21" } });
   });
 
   it("on 409 fetches the newer copy, merges, applies it and retries", async () => {

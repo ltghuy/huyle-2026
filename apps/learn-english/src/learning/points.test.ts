@@ -22,10 +22,14 @@ describe("pointsBalance", () => {
   it("is everything earned minus everything spent", () => {
     const attendance = [day("2026-10-29", 10), day("2026-10-30", 20, 20)];
     expect(spentPoints([{ price: 10 }, { price: 13 }])).toBe(23);
-    expect(pointsBalance(attendance, [{ price: 10 }, { price: 13 }])).toBe(27);
+    expect(pointsBalance(attendance, [{ price: 10 }, { price: 13 }], [])).toBe(27);
   });
 
   it("can go below 0 when two devices spent the same points", () => {
-    expect(pointsBalance([day("2026-10-30")], [{ price: 10 }, { price: 10 }, { price: 13 }])).toBe(-13);
+    expect(pointsBalance([day("2026-10-30")], [{ price: 10 }, { price: 10 }, { price: 13 }], [])).toBe(-13);
+  });
+
+  it("takes 50 points per tended friend plant", () => {
+    expect(pointsBalance([day("2026-10-29"), day("2026-10-30"), day("2026-10-31")], [{ price: 10 }], [{ price: 50 }])).toBe(0);
   });
 });

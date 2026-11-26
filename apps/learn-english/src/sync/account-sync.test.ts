@@ -31,6 +31,7 @@ async function anotherDevicesCopy(extra: Partial<LearnerState> = {}) {
     lessons: [],
     extraLessons: [],
     claims: [],
+        tends: [],
     attendance: [{ date: "2026-10-21", points: 10, bonus: 0, at: NOW - 4000 }],
     ...extra,
   };

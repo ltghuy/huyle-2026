@@ -42,18 +42,20 @@ export async function getProgress(db: Db, userId: string): Promise<GetResult> {
  */
 export async function putProgress(db: Db, userId: string, body: PutProgressBody, { now, maxBytes, salt }: ProgressOptions): Promise<PutResult> {
   const data = Buffer.from(body.data, "base64");
+  // A body from a build before feature 046 has no plant and leaves the stored one alone.
+  const plant = body.plant ? { plantDays: body.plant.days, plantLastDate: body.plant.lastDate } : {};
   if (data.byteLength > maxBytes) return { ok: false, reason: "too-large" };
 
   const write =
     body.rev === 0
       ? db
           .insert(accountProgress)
-          .values({ userId, data, rev: 1, size: data.byteLength, createdAt: now, updatedAt: now })
+          .values({ userId, data, rev: 1, size: data.byteLength, createdAt: now, updatedAt: now, ...plant })
           .onConflictDoNothing()
           .returning({ rev: accountProgress.rev })
       : db
           .update(accountProgress)
-          .set({ data, rev: sql`${accountProgress.rev} + 1`, size: data.byteLength, updatedAt: now })
+          .set({ data, rev: sql`${accountProgress.rev} + 1`, size: data.byteLength, updatedAt: now, ...plant })
           .where(and(eq(accountProgress.userId, userId), eq(accountProgress.rev, body.rev)))
           .returning({ rev: accountProgress.rev });
   const deviceHash = await hashAccountDevice(body.deviceId, userId, salt);

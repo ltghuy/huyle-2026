@@ -98,6 +98,7 @@ describe("BackupPanel", () => {
         lessons: [],
         extraLessons: [],
         claims: [],
+        tends: [],
         attendance: [{ date: "2026-10-25", points: 10, bonus: 0, at: now }],
       },
       now,
@@ -129,7 +130,7 @@ describe("BackupPanel", () => {
     const now = Date.now();
     const other: Profile = createDefaultProfile(now - DAY_MS, () => "other-device");
     const snapshot = buildSnapshot(
-      { profile: other, cards: [makeCard("word:apple", now)], attempts: [], lessons: [], extraLessons: [], claims: [], attendance: [] },
+      { profile: other, cards: [makeCard("word:apple", now)], attempts: [], lessons: [], extraLessons: [], claims: [], tends: [], attendance: [] },
       now,
       other.timeZone,
     );

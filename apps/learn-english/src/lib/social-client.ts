@@ -23,7 +23,7 @@ export class SocialError extends Error {
 
 const OFFLINE = "Không kết nối được. Bạn kiểm tra mạng nhé.";
 
-async function request(url: string, init?: RequestInit): Promise<Response> {
+export async function request(url: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...init });
@@ -37,7 +37,7 @@ async function request(url: string, init?: RequestInit): Promise<Response> {
   return response;
 }
 
-async function post<T>(url: string, body?: unknown): Promise<T> {
+export async function post<T>(url: string, body?: unknown): Promise<T> {
   const init: RequestInit = body === undefined ? { method: "POST" } : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
   const response = await request(url, init);
   return (response.status === 204 ? undefined : await response.json()) as T;
