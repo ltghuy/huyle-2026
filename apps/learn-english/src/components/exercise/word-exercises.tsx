@@ -122,6 +122,9 @@ export function RecallView({ instance, answer, onAnswer, result }: ExerciseViewP
       <p className="text-center text-sm text-muted-foreground" lang="en">
         ({instance.pos})
       </p>
+      <div className="flex justify-center">
+        <AudioButton source="word" audioKey={instance.audio} label="từ cần gõ" />
+      </div>
       <LetterInput
         aria-label="Từ tiếng Anh"
         mask={letterMask(instance.headword)}

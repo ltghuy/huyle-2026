@@ -443,6 +443,16 @@ describe("finishing", () => {
       expect(urls[1]).toMatch(/\/c{64}\.mp3$/);
     });
 
+    it("lets the learner listen to a recall word before answering, without autoplay", async () => {
+      const { play, urls } = stubAudio();
+      const recall = buildRecall({ target });
+      setup([{ key: "r", type: "exercise", instance: recall, seed: 1 }]);
+      expect(play).not.toHaveBeenCalled();
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Nghe: từ cần gõ" })));
+      expect(play).toHaveBeenCalledTimes(1);
+      expect(urls).toEqual([expect.stringMatching(new RegExp(`/${recall.audio}\\.mp3$`))]);
+    });
+
     it("says the right word after a wrong answer too", async () => {
       vi.useFakeTimers();
       const { play, urls } = stubAudio();
