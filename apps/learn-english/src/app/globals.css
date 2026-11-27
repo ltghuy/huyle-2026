@@ -314,6 +314,31 @@
   ::selection {
     @apply bg-selection text-selection-foreground;
   }
+  /* Thin, fully rounded scrollbars with no track box (quick 077). Chrome 121+ ignores the
+     ::-webkit-scrollbar rules once scrollbar-color is set, so Firefox gets that only. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklch, var(--muted-foreground) 45%, transparent) transparent;
+    }
+  }
 }
 
 /* The mascot bobs gently (features 020, 021, 030); still when motion is reduced. */
